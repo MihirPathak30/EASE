@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#121317"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#45474d" stroke-opacity="0.65" stroke-width="1.5"/>
+  <!-- Weightless orbital arc -->
+  <path d="M13 42C19 22 36 14 51 17" stroke="#537fc4" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Aerodynamic E speed bars -->
+  <path d="M21 24H45" stroke="#fdfdfe" stroke-width="4" stroke-linecap="round"/>
+  <path d="M19 32H40" stroke="#537fc4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M23 40H46" stroke="#fdfdfe" stroke-width="4" stroke-linecap="round"/>
+  <!-- Metro node dot -->
+  <circle cx="49" cy="17.5" r="3.5" fill="#7aa4e8"/>
+</svg>

@@ -1,0 +1,30 @@
+services:
+  ease-app:
+    build: .
+    container_name: ease-pune-app
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    volumes:
+      - ease_data:/app/data
+    ports:
+      - "3000:3000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: ease-caddy-https
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - ease-app
+
+volumes:
+  ease_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,16 @@
+{
+  "name": "EASE — Pune Metro Commute",
+  "short_name": "EASE",
+  "description": "Metro-synced last-mile shuttles & verified corporate carpooling for Pune IT corridors.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121317",
+  "theme_color": "#537fc4",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Replace with your real domain (e.g., easepune.in) for automatic Let's Encrypt HTTPS.
+:80 {
+  reverse_proxy ease-app:3000
+}
