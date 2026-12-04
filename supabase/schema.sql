@@ -122,11 +122,12 @@ create table if not exists public.corporates (
   created_at timestamptz not null default now()
 );
 
--- Atomic seat reservation RPCs to prevent race conditions
+-- Atomic seat reservation RPCs to prevent race conditions (service_role only)
 create or replace function public.reserve_shuttle_seat(p_shuttle_id text)
 returns boolean
 language plpgsql
 security definer
+set search_path = ''
 as $$
 declare
   updated_rows integer;
@@ -143,6 +144,7 @@ create or replace function public.reserve_carpool_seat(p_carpool_id text)
 returns boolean
 language plpgsql
 security definer
+set search_path = ''
 as $$
 declare
   updated_rows integer;
@@ -154,3 +156,45 @@ begin
   return updated_rows = 1;
 end;
 $$;
+
+revoke execute on function public.reserve_shuttle_seat(text) from public, anon, authenticated;
+grant execute on function public.reserve_shuttle_seat(text) to service_role;
+
+revoke execute on function public.reserve_carpool_seat(text) from public, anon, authenticated;
+grant execute on function public.reserve_carpool_seat(text) to service_role;
+
+-- Covering indexes for foreign keys and hot lookups
+create index if not exists idx_corridor_stops_corridor_id on public.corridor_stops (corridor_id);
+create index if not exists idx_shuttles_corridor_id on public.shuttles (corridor_id);
+create index if not exists idx_carpools_corridor_id on public.carpools (corridor_id);
+create index if not exists idx_bookings_corridor_id on public.bookings (corridor_id);
+create index if not exists idx_monthly_passes_corridor_id on public.monthly_passes (corridor_id);
+create index if not exists idx_monthly_passes_email_corridor on public.monthly_passes (holder_email, corridor_id);
+
+-- Row Level Security
+alter table public.brand_settings enable row level security;
+alter table public.corridors enable row level security;
+alter table public.corridor_stops enable row level security;
+alter table public.shuttles enable row level security;
+alter table public.carpools enable row level security;
+alter table public.bookings enable row level security;
+alter table public.monthly_passes enable row level security;
+alter table public.corporates enable row level security;
+
+create policy "Public read brand_settings" on public.brand_settings for select to anon, authenticated using (true);
+create policy "Public read corridors" on public.corridors for select to anon, authenticated using (true);
+create policy "Public read corridor_stops" on public.corridor_stops for select to anon, authenticated using (true);
+create policy "Public read shuttles" on public.shuttles for select to anon, authenticated using (true);
+create policy "Public read carpools" on public.carpools for select to anon, authenticated using (true);
+
+create policy "Users read own bookings" on public.bookings
+  for select to authenticated
+  using (lower(((select auth.jwt()) ->> 'email')) = lower(passenger_email));
+
+create policy "Users read own monthly_passes" on public.monthly_passes
+  for select to authenticated
+  using (lower(((select auth.jwt()) ->> 'email')) = lower(holder_email));
+
+create policy "Deny direct client access to corporates" on public.corporates
+  for select to authenticated
+  using (false);
